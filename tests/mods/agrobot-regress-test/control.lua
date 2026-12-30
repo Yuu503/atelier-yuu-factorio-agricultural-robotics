@@ -70,6 +70,21 @@ script.on_init(function()
   storage.first = station(200, 190)
   local _, second = station(208, 190)
   storage.second = second
+  -- 種の箱の優先順: バッファー、受動的供給、保管の順に使う。
+  s.request_to_generate_chunks({320, 40}, 3) s.force_generate_chunk_requests()
+  for _, e in pairs(s.find_entities_filtered{area = {{290, -40}, {350, 100}}}) do e.destroy() end
+  local field = {}
+  for x = 290, 349 do for y = -40, 99 do field[#field + 1] = {name = "grass-1", position = {x, y}} end end
+  s.set_tiles(field)
+  storage.chests = {}
+  for i, kind in ipairs{"buffer-chest", "storage-chest"} do
+    local y = (i - 1) * 60
+    local _, passive = station(320, y)
+    passive.destroy()  -- 供給チェストを外し、指定の種類の箱だけにする
+    local box = put(kind, 316.5, y + 0.5)
+    box.insert{name = "tree-seed", count = 100}
+    storage.chests[i] = box
+  end
   -- 勢力の統合の後の撤去。
   storage.d = select(1, station(180, 0, "team"))
   storage.d.surface.find_entities_filtered{name = "passive-provider-chest", position = {177.5, 0.5}}[1].insert{name = "tree-seed", count = 20}
@@ -146,6 +161,10 @@ script.on_event(defines.events.on_tick, function(event)
     local shared = {{196, 178}, {212, 202}}
     local overlap = count{name = "tree-plant", area = shared} + count{ghost_name = "agrobot-sprout-tree-plant", area = shared}
     check("overlap-handover", overlap > 20, "plots " .. overlap)
+    for _, box in ipairs(storage.chests) do
+      local used = 100 - box.get_item_count("tree-seed")
+      check("seeds-from-" .. box.name, used > 20, "used " .. used)
+    end
   elseif t == 4000 then
     check("excluded-kept", count{name = "test-fish"} == 12 and count{name = "test-fish", to_be_deconstructed = true} == 0)
     game.merge_forces("team", "player")

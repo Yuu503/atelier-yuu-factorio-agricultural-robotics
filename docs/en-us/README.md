@@ -13,7 +13,7 @@ Farm stations for Factorio 2.1 (Space Age): construction robots plant seeds and 
 
 1. Research "Agricultural robotics".
 2. Place a station, power it and put construction robots in.
-3. In the same logistic network, add a provider or storage chest with seeds, and storage chests for the harvest.
+3. In the same logistic network, add seeds in a provider, storage or buffer chest, and storage chests for the harvest. Robots use nearby seeds first, so a buffer chest next to the field speeds up planting. Seeds in requester chests are not used.
 
 | Station | Size | Field | Robot slots | Charging |
 | --- | --- | --- | --- | --- |
