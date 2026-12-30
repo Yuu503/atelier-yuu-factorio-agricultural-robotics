@@ -2,12 +2,9 @@
 本体に data の段階を書き出させて (--dump-data)、参照されている画像だけを入れる。作った zip だけで地図を作れることも見る。"""
 import json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-# 公開リポジトリでは tools/ に置き、隣の mod/ を梱包する。
-REPO = os.path.join(HERE, "..", "mod")
-ROOT = os.path.dirname(HERE) if os.path.isdir(REPO) else HERE
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = r"C:\Program Files (x86)\Steam\steamapps\common\Factorio\bin\x64\factorio.exe"
-MODS = [REPO] if os.path.isdir(REPO) else [os.path.join(HERE, "ghost", "mods", "agricultural-robotics"), os.path.join(HERE, "agri-network", "mods", "agricultural-engineering")]
+MODS = [os.path.join(ROOT, "mod")]
 
 
 ALLOWED = re.compile(r"(info\.json|thumbnail\.png|changelog\.txt|LICENSE|README\.md|[a-z-]+\.lua|graphics/.+\.png|locale/[^/]+/[^/]+\.cfg|simulations/[^/]+\.lua)")
