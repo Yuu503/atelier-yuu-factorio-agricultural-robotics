@@ -63,8 +63,8 @@ Maraxsis の惑星には置けません。そのほかの注意は[併用と注�
 | `tests/` | Headless tests / 画面なしの試験 |
 | `tools/` | Packaging and capture scenes / 配布 zip の道具と撮影の場面 |
 
-Images are captured in game with [Factorio Studio](https://github.com/Yuu503/atelier-yuu-factorio-studio). Labels and area outlines are added by the capture scenes.
-画像は [Factorio Studio](https://github.com/Yuu503/atelier-yuu-factorio-studio) でゲーム内を撮影しました。見出しと範囲の枠は、撮影の場面で描き足しています。
+Images are captured in game with [Factorio Studio](https://github.com/Yuu503/atelier-yuu-factorio-devtools). Labels and area outlines are added by the capture scenes.
+画像は [Factorio Studio](https://github.com/Yuu503/atelier-yuu-factorio-devtools) でゲーム内を撮影しました。見出しと範囲の枠は、撮影の場面で描き足しています。
 
 ## License / ライセンス
 

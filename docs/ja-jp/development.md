@@ -17,6 +17,10 @@ PowerShell 7、Python 3、Steam 版の Factorio 2.1 (Space Age) を使います�
 
 `Test-Life.ps1` は、手元だけ (127.0.0.1) のサーバーを起動して保存します。版上げの確認には、前の版の MOD のフォルダを `-OldMods` で指定します。指定しなければ省きます。
 
+## 負荷の表示
+
+`tools/profile/stations.lua` は、[devtools](https://github.com/Yuu503/atelier-yuu-factorio-devtools) の `factorio-profiler` に足す定義です。`Profile.ps1 -Addon` で渡します。
+
 ## GitHub で配布 zip を作る
 
 `.github/workflows/package.yml` が、ゲームを使わずに `mod/` を固めます。

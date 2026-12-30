@@ -1,5 +1,5 @@
 -- 紹介用の場面: 小型農場ステーションが植え、育ったら収穫して、植え直す。
--- 撮り方は Yuu503/atelier-yuu-factorio-studio を参照。
+-- 撮り方は Yuu503/atelier-yuu-factorio-devtools を参照。
 return {
   size = {640, 640}, zoom = 0.8,
   start = 60, stop = 1680, every = 9,
@@ -15,6 +15,9 @@ return {
     local station = place("agrobot-station-small", 0, 0)
     station.energy = 300000000
     station.get_inventory(defines.inventory.roboport_robot).insert{name = "construction-robot", count = 30}
+    if remote.interfaces["factorio-profiler"] then  -- Capture.ps1 -Profile の時は負荷も描く
+      remote.call("factorio-profiler", "draw", {position = {-12, -12}, scale = 1.4, mods = {"agricultural-robotics"}})
+    end
   end,
   at = {
     [480] = function(surface)  -- 育ちを早回しする
