@@ -6,8 +6,9 @@ return {
   ticks = 1800,
   build = function(surface, force, place)
     force.worker_robots_speed_modifier = 2
-    place("electric-energy-interface", -18, -8)
-    place("substation", -13, -3)
+    -- 電源は画面の外に置く。
+    place("electric-energy-interface", 6, -22)
+    place("substation", 6, -19)
     place("substation", 6, -3)
     place("passive-provider-chest", -2.5, -0.5).insert{name = "tree-seed", count = 200}
     place("storage-chest", 2.5, -0.5)
