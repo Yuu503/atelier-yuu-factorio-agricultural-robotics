@@ -23,10 +23,11 @@ jobs:
           fi
       - name: zip を作る
         run: python3 tools/package.py --no-game
-      - uses: actions/upload-artifact@v4
+      # archive: false で、zip を包み直さずにそのまま上げる。名前はファイル名になる。
+      - uses: actions/upload-artifact@v7
         with:
-          name: mod-zip
           path: dist/*.zip
+          archive: false
           if-no-files-found: error
       - name: リリースを作る
         if: github.ref_type == 'tag'

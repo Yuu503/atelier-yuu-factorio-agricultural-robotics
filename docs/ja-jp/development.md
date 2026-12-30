@@ -22,6 +22,6 @@ PowerShell 7、Python 3、Steam 版の Factorio 2.1 (Space Age) を使います�
 `.github/workflows/package.yml` が、ゲームを使わずに `mod/` を固めます。
 
 - `info.json` の版と同じ `v<版>` のタグを push すると、zip を付けたリリースができます。
-- Actions の画面から手動で動かすと、zip は実行結果の成果物になります (成果物は、もう一度 zip に包まれて落ちてきます)。
+- Actions の画面から手動で動かすと、zip は実行結果の成果物になります。成果物は包み直されず、`名前_版.zip` がそのまま落ちてくるので、mods フォルダに置けます。
 
 画像の参照の漏れと、ゲームで動くことは確かめません。タグを打つ前に、手元で `python -I tools/package.py` を実行してください。
