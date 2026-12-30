@@ -54,7 +54,7 @@ script.on_init(function()
     e.insert{name = "construction-robot", count = 50}
     put("passive-provider-chest", x - 6.5, y + 0.5).insert{name = "tree-seed", count = 4800}
   end
-  -- 予約の上限: ロボットの無い大型は、上限まで予約を置いて止まる。
+  -- ロボットの無い大型は、予約を置かない (建設ロボット不足の警告を出さない)。
   put("agrobot-station-large", 225, 60)
   put("electric-energy-interface", 225, 52) put("substation", 225, 54)
   put("passive-provider-chest", 218.5, 60.5).insert{name = "tree-seed", count = 480}
@@ -66,6 +66,10 @@ script.on_init(function()
   put("storage-chest", 227.5, 130.5)
   remote.call(AR, "set_plant", q, "tree-plant", false)
   q.order_upgrade{target = {name = "agrobot-station-small", quality = "uncommon"}, force = "player"}
+  -- 重なる 2 台: 後で先の台が植えない指定になったら、空き区画は後の台が使う。
+  storage.first = station(200, 190)
+  local _, second = station(208, 190)
+  storage.second = second
   -- 勢力の統合の後の撤去。
   storage.d = select(1, station(180, 0, "team"))
   storage.d.surface.find_entities_filtered{name = "passive-provider-chest", position = {177.5, 0.5}}[1].insert{name = "tree-seed", count = 20}
@@ -74,6 +78,8 @@ end)
 script.on_event(defines.events.on_tick, function(event)
   local t = event.tick
   if t == 600 then storage.bbox.insert{name = "tree-seed", count = 30}
+    remote.call(AR, "set_plant", storage.first, "tree-plant", false)
+    storage.second.insert{name = "tree-seed", count = 60}
   elseif t == 720 then
     local inv = game.create_inventory(1) inv[1].set_stack("blueprint")
     inv[1].set_blueprint_entities{{entity_number = 1, name = "agrobot-station-small", position = {0, 0},
@@ -106,7 +112,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("sprout-on-concrete", count{name = "tree-plant", area = {{232, -8}, {240, 0}}} == 0 and count{type = "item-entity"} == 1)
   elseif t == 1800 then
     local n = count{ghost_name = "agrobot-sprout-tree-plant", area = {{193, 28}, {257, 92}}}
-    check("ghost-limit", n == 200, "ghosts " .. n)
+    check("no-robots-no-ghosts", n == 0, "ghosts " .. n)  -- 予約はロボットの数まで
     local e = surface().find_entities_filtered{name = "agrobot-station-small", position = {225, 130}}[1]
     check("upgrade-kept-farm", e and e.quality.name == "uncommon" and remote.call(AR, "denied", e) ~= nil and denied(e)["tree-plant"] == true,
       e and e.quality.name or "no station")
@@ -137,6 +143,9 @@ script.on_event(defines.events.on_tick, function(event)
     local huge = count{name = "tree-plant", area = {{72, 102}, {168, 198}}}
     check("size-1x1", tiny > 10, "plants " .. tiny)
     check("size-8x8", huge > 200, "plants " .. huge)
+    local shared = {{196, 178}, {212, 202}}
+    local overlap = count{name = "tree-plant", area = shared} + count{ghost_name = "agrobot-sprout-tree-plant", area = shared}
+    check("overlap-handover", overlap > 20, "plots " .. overlap)
   elseif t == 4000 then
     check("excluded-kept", count{name = "test-fish"} == 12 and count{name = "test-fish", to_be_deconstructed = true} == 0)
     game.merge_forces("team", "player")

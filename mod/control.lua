@@ -195,6 +195,18 @@ local function claimed(farm, plot)
   return false
 end
 
+-- マスを含む、その台の区画。
+local function plot_at(farm, x, y)
+  for _, size in ipairs(field_tiles().order) do
+    -- キーは区画の中心のマス (左上 + floor(size / 2))。
+    local back, ahead = size - 1 - floor(size / 2), floor(size / 2)
+    for cx = x - back, x + ahead do for cy = y - back, y + ahead do
+      local plot = farm.plots[plot_key(size, cx, cy)]
+      if plot and x >= plot.x and x < plot.x + size and y >= plot.y and y < plot.y + size then return plot end
+    end end
+  end
+end
+
 local function center(plot) return {plot.x + plot.size / 2, plot.y + plot.size / 2} end
 
 local function watch(entity, farm, key)
@@ -342,6 +354,14 @@ local function ghost_room(net)
   return limit
 end
 
+-- 手の空いた建設ロボットで引き受けられる予約の数。これより多く置くと、本体が「建設ロボット不足」の警告を出し、
+-- ほかの建設も順番待ちになる。予約済みでまだ建っていない分は、全部の台数から引く (割り当て前の分も数えるため)。
+local function robot_room(net)
+  local waiting = 0
+  for _, count in pairs(ordered(net)) do waiting = waiting + count end
+  return math.min(net.available_construction_robots, net.all_construction_robots - waiting)
+end
+
 -- 返り値は「予約を置けたか」「この区画に育つ種が在庫にあるか」。
 local function sprout(farm, key, plot, net, list, left)
   local s = farm.entity.surface
@@ -394,6 +414,18 @@ local function push(farm, plot)
   farm.tail = farm.tail + 1
 end
 
+-- 今の指定で、この区画に植える植物があるか。種の在庫は見ない (在庫は変わりやすい)。
+local function wants(farm, plot)
+  if farm.paused or not farm.entity.valid then return false end
+  local allows = field_tiles().allows[plot.soil or ""]
+  if not allows then return false end
+  local surface = farm.entity.surface
+  for _, p in ipairs(plants()) do
+    if p.size == plot.size and allows[p.name] and not unchosen(farm, p.name, p.seed) and grows_on(surface, p.proto) then return true end
+  end
+  return false
+end
+
 local function settle(farm, plot)
   if plot.state == "ghost" and plot.seed then
     local counted = tally(plot.seed, plot.quality)
@@ -402,6 +434,7 @@ local function settle(farm, plot)
   if plot.state ~= "empty" then use(farm.surface_index, plot, nil) end
   plot.state, plot.entity, plot.seed, plot.quality = "empty", nil, nil, nil
   push(farm, plot)
+  if not wants(farm, plot) then farm.handover = true end
 end
 
 local function drop(farm, key, plot)
@@ -468,6 +501,23 @@ function phases.cut(farm, job, budget)
   return (units - math.max(0, left)) * 1.3
 end
 
+-- 重なる相手がどれも、そこを空けたまま使わない指定なら、区画を譲り受ける (同じ勢力だけ)。
+local function take(farm, new)
+  if not wants(farm, new) then return false end
+  local theirs = {}
+  for x = new.x, new.x + new.size - 1 do for y = new.y, new.y + new.size - 1 do
+    local id = get_cell(storage.claim, farm.surface_index, x, y)
+    if id and id ~= farm.id then
+      local owner = storage.farms[id]
+      local plot = owner and owner.entity.valid and owner.entity.force == farm.entity.force and plot_at(owner, x, y)
+      if not plot or plot.state ~= "empty" or wants(owner, plot) then return false end
+      theirs[plot] = owner
+    end
+  end end
+  for plot, owner in pairs(theirs) do drop(owner, plot.key, plot) end
+  return true
+end
+
 function phases.register(farm, job)
   local plot = job.list[job.at]
   if not plot then job.phase = "drop" return 0 end
@@ -476,8 +526,8 @@ function phases.register(farm, job)
   local key = plot_key(size, math.floor(plot.x + size / 2), math.floor(plot.y + size / 2))
   job.seen[key] = true
   if farm.plots[key] then farm.plots[key].soil = plot.group return 3 end
-  if claimed(farm, plot) then return 3 end
   local new = {key = key, x = plot.x, y = plot.y, size = size, soil = plot.group, state = "empty"}
+  if claimed(farm, plot) and not take(farm, new) then return 3 end
   farm.plots[key] = new
   claim(farm.surface_index, new, farm.id)
   local tree = farm.entity.surface.find_entities_filtered{type = "plant", position = center(new), limit = 1}[1]
@@ -577,11 +627,13 @@ local function fill(farm)
     end
     farm.blocked = {}
   end
+  local robots = math.min(PLACE, robot_room(net))
+  if robots <= 0 then return end
   local room = ghost_room(net)
   local list, left = ready(farm, net)
   if #list == 0 then return end
   local placed, looked = 0, 0
-  while farm.head < farm.tail and looked < LOOK and placed < PLACE do
+  while farm.head < farm.tail and looked < LOOK and placed < robots do
     local slot = (farm.head - 1) % farm.cap + 1
     local key = farm.queue[slot]
     farm.queue[slot] = false
@@ -609,8 +661,23 @@ local function cancel(farm)
   end
 end
 
+-- 範囲が重なる台に、区画を切り直させる (使わなくなった区画を引き取れるように)。自分も含む。
+-- 回路の信号や収穫で何度も呼ばれるので、10 秒は間をあける。待たせた分は見回りで行う。
+local function handover(farm)
+  if game.tick < (farm.handover_after or 0) then farm.handover = true return end
+  farm.handover, farm.handover_after = nil, game.tick + 600
+  for _, other in pairs(storage.farms) do
+    local reach = (other.radius or 0) + (farm.radius or 0)
+    if other.surface_index == farm.surface_index and math.abs(other.x - farm.x) < reach and math.abs(other.y - farm.y) < reach then
+      other.dirty = true
+      request(other)
+    end
+  end
+end
+
 local function reconsider(farm)
   cancel(farm)
+  handover(farm)
   farm.retry = 0  -- 塞がっていた区画も順番待ちに戻す。地面は変わっていないので切り直さない
 end
 
@@ -669,6 +736,7 @@ script.on_nth_tick(VISIT, function()
   if not id then id, farm = next(storage.farms) end
   storage.visit = id
   if not (farm and farm.entity.valid) then return end
+  if farm.handover then handover(farm) end
   if farm.dirty then request(farm) end
   local changed = read_signals(farm)
   fill(farm)
@@ -857,7 +925,7 @@ script.on_event(defines.events.on_object_destroyed, function(event)
     storage.stats.harvested = storage.stats.harvested + 1
     plot.grown = true
     local net = farm.entity.valid and network(farm)
-    if net then
+    if net and robot_room(net) > 0 then  -- 手が足りない時は、順番待ちのまま次の見回りで植える
       local list, left = ready(farm, net)
       sprout(farm, watched.plot, plot, net, list, left)
     end

@@ -28,6 +28,10 @@ At around 100 stations, an occasional hitch of 40-50 ms appears, mainly Lua garb
 | 64 large | 0.05 ms | 0.55 ms |
 | 256 large, one network | 0.08 ms | 1.36 ms |
 
+## Ghosts capped to idle robots
+
+16 large stations: with 200 robots each, planting speed matched the uncapped build. With 50 each, replanting waited while harvesting was busy and caught up afterwards. The limits below were measured before the cap.
+
 ## Limits in one network (200 robots per station, all research done once)
 
 | Stations | Harvested share |

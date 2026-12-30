@@ -41,6 +41,12 @@ script.on_nth_tick(1800, function(e)
   end
 end)
 
+-- 予約は、建設ロボットの数を超えない。
+script.on_nth_tick(31, function()
+  local n = stats()
+  if n.ghost > 30 then storage.over = math.max(storage.over or 0, n.ghost) end
+end)
+
 script.on_event(defines.events.on_tick, function(event)
   local s = game.surfaces.nauvis
   local t = event.tick
@@ -71,6 +77,7 @@ script.on_event(defines.events.on_tick, function(event)
     local n = stats()
     check("tiles-changed", n.plots > 168, "plots " .. n.plots)
     check("harvest-replant", n.ghost <= 30 and n.harvested >= 140 and n.planted >= n.harvested + 140, serpent.line(n) .. " wood=" .. storage.store.get_item_count("wood"))
+    check("ghosts-within-robots", not storage.over, "max " .. tostring(storage.over))
     check("wood-stored", storage.store.get_item_count("wood") > 0)
     storage.port.mine{inventory = game.create_inventory(100), force = true}
   elseif t == 14400 + 45000 + 120 then

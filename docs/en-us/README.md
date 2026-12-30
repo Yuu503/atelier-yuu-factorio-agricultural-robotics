@@ -23,6 +23,8 @@ Farm stations for Factorio 2.1 (Space Age): construction robots plant seeds and 
 
 ## Good to know
 
+- Plant ghosts never outnumber idle construction robots. With few robots, replanting waits while harvesting is busy.
+- Overlapping ground belongs to the station built first. Plots it will not plant (stopped, or no matching seed selected) pass to a neighbor once empty.
 - Every grown plant in range is harvested, including hand-planted or wild ones and unselected kinds.
 - All seeds are selected at first; seeds and construction robots are shared with the logistic network.
 - Plants are always normal quality, whatever the seed quality (same as the agricultural tower).
