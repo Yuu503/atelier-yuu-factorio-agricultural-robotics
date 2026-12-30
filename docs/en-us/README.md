@@ -1,7 +1,7 @@
 # Agricultural Robotics
 
 > 作成日: 2026-12-30 JST
-> 更新日: 2026-12-30 JST
+> 更新日: 2026-12-31 JST
 > 作成者: Claude Code
 
 Farm stations for Factorio 2.1 (Space Age): construction robots plant seeds and harvest the grown plants. The mod does only this; no further features are planned.
@@ -23,6 +23,7 @@ Farm stations for Factorio 2.1 (Space Age): construction robots plant seeds and 
 
 ## Good to know
 
+- Your personal roboport robots also work on the farm: they harvest, and may plant if you carry seeds. The Factorio mod API has no way to limit these orders to the station's robots, so this cannot be fixed. Turn off your personal roboport near farms if it gets in the way.
 - Plant ghosts never outnumber idle construction robots. With few robots, replanting waits while harvesting is busy.
 - Overlapping ground belongs to the station built first. Plots it will not plant (stopped, or no matching seed selected) pass to a neighbor once empty.
 - Every grown plant in range is harvested, including hand-planted or wild ones and unselected kinds.

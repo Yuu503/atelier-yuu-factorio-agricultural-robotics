@@ -1,7 +1,7 @@
 # Agricultural Robotics
 
 > 作成日: 2026-12-30 JST
-> 更新日: 2026-12-30 JST
+> 更新日: 2026-12-31 JST
 > 作成者: Claude Code
 
 ![Plant, grow and harvest with farm stations](docs/images/hero.png)
@@ -44,6 +44,12 @@ Place a station, give it power and construction robots, and put seeds in a chest
 
 More robots plant faster. Plants grow only where they can grow in the base game.
 ロボットが多いほど早く植え終わります。植物が育つ地面と惑星の条件は、本体と同じです。
+
+## Side effect / 副作用
+
+Your personal roboport robots also work on the farm: they harvest, and may plant if you carry seeds. The Factorio mod API has no way to limit these orders to the station's robots, so this cannot be fixed. Turn off your personal roboport near farms if it gets in the way.
+
+手持ちのロボステの建設ロボットも、畑の作業をします (収穫のほか、種を持っていれば植え付けも)。Factorio の MOD の API には、指示をステーションの建設ロボットに限定する手段が無いため、解決できません。邪魔な時は、畑の近くで手持ちのロボステを切ってください。
 
 ## Performance / 重さ
 
