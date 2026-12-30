@@ -1,2 +1,2 @@
-{"name":"agricultural-robotics","version":"1.0.0","title":"Agricultural Robotics","author":"yuu","homepage":"https://github.com/Yuu503/atelier-yuu-factorio-agricultural-robotics","factorio_version":"2.1",
+{"name":"agricultural-robotics","version":"1.0.0","title":"Agricultural Robotics","author":"Yuu503","homepage":"https://github.com/Yuu503/atelier-yuu-factorio-agricultural-robotics","factorio_version":"2.1",
 "description":"A roboport for farms: construction robots plant seeds and harvest them.","dependencies":["base >= 2.1.0","space-age >= 2.1.0"]}
