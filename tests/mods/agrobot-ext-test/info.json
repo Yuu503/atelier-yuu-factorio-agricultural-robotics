@@ -1,0 +1,2 @@
+{"name": "agrobot-ext-test", "version": "0.0.1", "title": "agrobot extension test", "author": "Claude Code", "factorio_version": "2.1",
+ "dependencies": ["base", "space-age", "agricultural-robotics"]}

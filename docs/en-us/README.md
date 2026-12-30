@@ -1,0 +1,32 @@
+# Agricultural Robotics
+
+> 作成日: 2026-12-30 JST
+> 更新日: 2026-12-30 JST
+> 作成者: Claude Code
+
+Farm stations for Factorio 2.1 (Space Age): construction robots plant seeds and harvest the grown plants. The mod does only this; no further features are planned.
+
+- [Performance data](performance.md)
+- [Mod reference (extending from other mods)](mod-reference.md)
+
+## Getting started
+
+1. Research "Agricultural robotics".
+2. Place a station, power it and put construction robots in.
+3. In the same logistic network, add a provider or storage chest with seeds, and storage chests for the harvest.
+
+| Station | Size | Field | Robot slots | Charging |
+| --- | --- | --- | --- | --- |
+| Small | 2x2 | 24x24 | 2 (100 robots) | 200 kW |
+| Medium | 4x4 | 40x40 | 6 (300 robots) | 400 kW |
+| Large | 6x6 | 64x64 | 10 (500 robots) | 600 kW |
+
+## Good to know
+
+- Every grown plant in range is harvested, including hand-planted or wild ones and unselected kinds.
+- All seeds are selected at first; seeds and construction robots are shared with the logistic network.
+- Plants are always normal quality, whatever the seed quality (same as the agricultural tower).
+- When the harvest chests are full, construction in the same network stops too.
+- With dozens of large stations in one network, robots may fall behind. Add robots or split into about 16 stations per network.
+- Larger farms release more spores. Defend them on Gleba.
+- Not placeable on Maraxsis.
