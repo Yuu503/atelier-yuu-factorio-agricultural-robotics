@@ -47,6 +47,8 @@ More robots plant faster. Plants grow only where they can grow in the base game.
 
 ## Side effect / 副作用
 
+![Personal roboport robots planting and harvesting on a station farm](docs/images/personal-robots.webp)
+
 Your personal roboport robots also work on the farm: they harvest, and may plant if you carry seeds. The Factorio mod API has no way to limit these orders to the station's robots, so this cannot be fixed. Turn off your personal roboport near farms if it gets in the way.
 
 手持ちのロボステの建設ロボットも、畑の作業をします (収穫のほか、種を持っていれば植え付けも)。Factorio の MOD の API には、指示をステーションの建設ロボットに限定する手段が無いため、解決できません。邪魔な時は、畑の近くで手持ちのロボステを切ってください。
